@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Analytics - IoT Driver Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .main-container { padding: 40px 20px; }
+        .analytics-card { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0 !important; }
+        .btn-python { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; }
+        .btn-python:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); color: white; }
+        .result-card { background: #f8f9fa; border-left: 4px solid #667eea; margin: 15px 0; padding: 15px; border-radius: 8px; }
+        .loading { text-align: center; padding: 40px; color: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="container main-container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h1 class="text-white mb-3">
+                    <i class="fas fa-brain me-3"></i>
+                    Python Analytics Dashboard
+                </h1>
+                <p class="text-white-50">Advanced AI-powered analytics for driver monitoring</p>
+                <a href="/" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Analytics Card -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Complete Analytics Suite
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <button class="btn btn-python btn-lg" onclick="runCompleteAnalytics()">
+                                <i class="fas fa-play me-2"></i>
+                                Run Complete Python Analysis
+                            </button>
+                        </div>
+                        <div id="complete-results"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual Tests -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-wine-bottle me-2"></i>
+                            Alcohol Level Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Python-powered statistical analysis of alcohol test data</p>
+                        <button class="btn btn-python" onclick="testAlcohol()">
+                            <i class="fas fa-flask me-2"></i>
+                            Analyze Alcohol Data
+                        </button>
+                        <div id="alcohol-results"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Driver Behavior Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">AI-powered driving pattern analysis and recommendations</p>
+                        <button class="btn btn-python" onclick="testBehavior()">
+                            <i class="fas fa-car me-2"></i>
+                            Analyze Behavior
+                        </button>
+                        <div id="behavior-results"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card analytics-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>
+                            System Status
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div class="mb-2">
+                                    <i class="fas fa-server fa-2x text-success"></i>
+                                </div>
+                                <h6>Node.js Server</h6>
+                                <span class="badge bg-success">Online</span>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="mb-2">
+                                    <i class="fab fa-python fa-2x text-primary"></i>
+                                </div>
+                                <h6>Python Engine</h6>
+                                <span class="badge bg-primary" id="python-status">Testing...</span>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="mb-2">
+                                    <i class="fas fa-database fa-2x text-info"></i>
+                                </div>
+                                <h6>Analytics API</h6>
+                                <span class="badge bg-info" id="api-status">Testing...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Test system status on load
+        window.onload = function() {
+            testSystemStatus();
+        };
+
+        async function testSystemStatus() {
+            // Test Python
+            try {
+                const response = await fetch('/api/python-analytics/analyze-alcohol', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json();
+                document.getElementById('python-status').textContent = result.success ? 'Ready' : 'Error';
+                document.getElementById('python-status').className = result.success ? 'badge bg-success' : 'badge bg-danger';
+            } catch (error) {
+                document.getElementById('python-status').textContent = 'Error';
+                document.getElementById('python-status').className = 'badge bg-danger';
+            }
+
+            // Test API
+            try {
+                const response = await fetch('/api/python-analytics/dashboard-analytics');
+                const result = await response.json();
+                document.getElementById('api-status').textContent = result.success ? 'Ready' : 'Error';
+                document.getElementById('api-status').className = result.success ? 'badge bg-success' : 'badge bg-danger';
+            } catch (error) {
+                document.getElementById('api-status').textContent = 'Error';
+                document.getElementById('api-status').className = 'badge bg-danger';
+            }
+        }
+
+        async function runCompleteAnalytics() {
+            const resultsDiv = document.getElementById('complete-results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner-border text-primary" role="status"></div><p class="mt-3">Running complete Python analytics suite...</p></div>';
+
+            try {
+                const response = await fetch('/api/python-analytics/dashboard-analytics');
+                const result = await response.json();
+
+                if (result.success) {
+                    let html = '<div class="row mt-4">';
+                    
+                    // Alcohol Analysis
+                    if (result.data.alcohol) {
+                        html += `
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <h6><i class="fas fa-wine-bottle me-2 text-danger"></i>Alcohol Analysis Results</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <strong>Average Level:</strong><br>
+                                            <span class="h5 text-primary">${result.data.alcohol.average?.toFixed(3)}</span>
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Risk Assessment:</strong><br>
+                                            <span class="badge bg-${result.data.alcohol.risk_assessment === 'LOW' ? 'success' : result.data.alcohol.risk_assessment === 'MEDIUM' ? 'warning' : 'danger'}">
+                                                ${result.data.alcohol.risk_assessment}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-6">
+                                            <small><strong>Max Level:</strong> ${result.data.alcohol.max?.toFixed(3)}</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small><strong>Above Limit:</strong> ${result.data.alcohol.above_limit_percentage?.toFixed(1)}%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // Behavior Analysis
+                    if (result.data.behavior) {
+                        html += `
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <h6><i class="fas fa-tachometer-alt me-2 text-info"></i>Behavior Analysis Results</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <strong>Avg Speed:</strong><br>
+                                            <span class="h5 text-primary">${result.data.behavior.speed_analysis?.average?.toFixed(1)} km/h</span>
+                                        </div>
+                                        <div class="col-6">
+                                            <strong>Speeding Events:</strong><br>
+                                            <span class="h5 text-warning">${result.data.behavior.speed_analysis?.over_speed_limit}</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <div class="col-6">
+                                            <small><strong>Harsh Acceleration:</strong> ${result.data.behavior.acceleration_analysis?.harsh_acceleration}</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small><strong>Harsh Braking:</strong> ${result.data.behavior.acceleration_analysis?.harsh_braking}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    html += '</div>';
+
+                    // Recommendations
+                    if (result.data.behavior?.recommendations) {
+                        html += `
+                            <div class="result-card mt-3">
+                                <h6><i class="fas fa-lightbulb me-2 text-warning"></i>AI Recommendations</h6>
+                                <ul class="mb-0">
+                                    ${result.data.behavior.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Failed to run analytics</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + error.message + '</div>';
+            }
+        }
+
+        async function testAlcohol() {
+            const resultsDiv = document.getElementById('alcohol-results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner-border spinner-border-sm" role="status"></div> Analyzing...</div>';
+
+            try {
+                const response = await fetch('/api/python-analytics/analyze-alcohol', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <div class="alert alert-success">
+                                <strong>✅ Analysis Complete!</strong><br>
+                                <strong>Records:</strong> ${result.recordsAnalyzed}<br>
+                                <strong>Risk Level:</strong> 
+                                <span class="badge bg-${result.data.risk_assessment === 'LOW' ? 'success' : 'warning'}">${result.data.risk_assessment}</span><br>
+                                <strong>Average:</strong> ${result.data.average?.toFixed(3)}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Test Failed</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + error.message + '</div>';
+            }
+        }
+
+        async function testBehavior() {
+            const resultsDiv = document.getElementById('behavior-results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner-border spinner-border-sm" role="status"></div> Analyzing...</div>';
+
+            try {
+                const response = await fetch('/api/python-analytics/analyze-behavior', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <div class="alert alert-success">
+                                <strong>✅ Analysis Complete!</strong><br>
+                                <strong>Records:</strong> ${result.recordsAnalyzed}<br>
+                                <strong>Avg Speed:</strong> ${result.data.speed_analysis?.average?.toFixed(1)} km/h<br>
+                                <strong>Speeding Events:</strong> ${result.data.speed_analysis?.over_speed_limit}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Test Failed</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + error.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

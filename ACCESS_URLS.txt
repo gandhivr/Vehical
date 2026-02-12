@@ -1,0 +1,25 @@
+# Access URLs for Transportation Management System
+
+## On This Computer:
+http://localhost:3000
+
+## On Same WiFi Network:
+http://localhost:3000
+
+## Direct Links:
+- Admin Dashboard: http://localhost:3000/modern-dashboard.html
+- Driver Portal: http://localhost:3000/modern-driver-portal.html
+- Driver Navigation: http://localhost:3000/driver-navigation.html
+- Live Tracking: http://localhost:3000/driver-live-tracking.html
+
+## Important:
+- All users must be on the SAME WiFi network
+- This computer must stay ON
+- IP address: localhost
+- Port: 3000
+
+## Firewall Command (Windows - Run as Administrator):
+netsh advfirewall firewall add rule name="Node.js Server" dir=in action=allow protocol=TCP localport=3000
+
+## For Internet Access:
+See DEPLOYMENT_GUIDE.md for cloud hosting options.

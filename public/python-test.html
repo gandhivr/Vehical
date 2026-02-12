@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Analytics Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 Python Analytics Integration Test</h1>
+        
+        <div class="test-section">
+            <h3>Alcohol Level Analysis</h3>
+            <button onclick="testAlcoholAnalysis()">Run Alcohol Analysis</button>
+            <div id="alcoholResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Driver Behavior Analysis</h3>
+            <button onclick="testBehaviorAnalysis()">Run Behavior Analysis</button>
+            <div id="behaviorResult" class="result" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Dashboard Analytics</h3>
+            <button onclick="testDashboardAnalytics()">Run Dashboard Analytics</button>
+            <div id="dashboardResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testAlcoholAnalysis() {
+            const resultDiv = document.getElementById('alcoholResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '⏳ Running alcohol analysis...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('/api/python-analytics/analyze-alcohol', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ driverId: null, timeRange: null })
+                });
+                
+                const result = await response.json();
+                resultDiv.innerHTML = `<h4>✅ Alcohol Analysis Result:</h4><pre>${JSON.stringify(result, null, 2)}</pre>`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.innerHTML = `<h4>❌ Error:</h4><p>${error.message}</p>`;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        async function testBehaviorAnalysis() {
+            const resultDiv = document.getElementById('behaviorResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '⏳ Running behavior analysis...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('/api/python-analytics/analyze-behavior', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ driverId: null, timeRange: null })
+                });
+                
+                const result = await response.json();
+                resultDiv.innerHTML = `<h4>✅ Behavior Analysis Result:</h4><pre>${JSON.stringify(result, null, 2)}</pre>`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.innerHTML = `<h4>❌ Error:</h4><p>${error.message}</p>`;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        async function testDashboardAnalytics() {
+            const resultDiv = document.getElementById('dashboardResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '⏳ Running dashboard analytics...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('/api/python-analytics/dashboard-analytics');
+                const result = await response.json();
+                resultDiv.innerHTML = `<h4>✅ Dashboard Analytics Result:</h4><pre>${JSON.stringify(result, null, 2)}</pre>`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.innerHTML = `<h4>❌ Error:</h4><p>${error.message}</p>`;
+                resultDiv.className = 'result error';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+/* Mobile Enhancements for IoT Driver Management System */
+
+/* Mobile-first responsive design improvements */
+@media (max-width: 768px) {
+    /* Navigation improvements */
+    .navbar-brand {
+        font-size: 1rem !important;
+    }
+    
+    .navbar-brand i {
+        display: none;
+    }
+    
+    /* Sidebar improvements */
+    .sidebar-container {
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        position: fixed;
+        height: 100vh;
+        z-index: 1050;
+    }
+    
+    .sidebar-container.show {
+        transform: translateX(0);
+    }
+    
+    /* Main content adjustments */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 1rem;
+    }
+    
+    /* Card improvements */
+    .card {
+        margin-bottom: 1rem;
+        border-radius: 12px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    /* Stats cards mobile layout */
+    .stats-card {
+        margin-bottom: 1rem;
+        padding: 1.5rem 1rem;
+        text-align: center;
+    }
+    
+    .stats-number {
+        font-size: 1.8rem !important;
+    }
+    
+    .stats-label {
+        font-size: 0.8rem;
+    }
+    
+    /* Table responsiveness */
+    .table-responsive {
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .table-modern {
+        font-size: 0.85rem;
+    }
+    
+    .table-modern th,
+    .table-modern td {
+        padding: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 120px;
+    }
+    
+    /* Button improvements */
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .btn-sm {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    
+    /* Modal improvements */
+    .modal-dialog {
+        margin: 1rem;
+        max-width: calc(100vw - 2rem);
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    .modal-header {
+        padding: 1rem;
+    }
+    
+    .modal-footer {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+    }
+    
+    /* Form improvements */
+    .form-control,
+    .form-select {
+        padding: 0.75rem;
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Chart containers */
+    .chart-container {
+        position: relative;
+        height: 250px !important;
+        margin-bottom: 1rem;
+    }
+    
+    /* Notification improvements */
+    .notification-container {
+        top: 70px !important;
+        right: 10px !important;
+        left: 10px !important;
+        max-width: none !important;
+    }
+    
+    .notification {
+        margin-bottom: 8px;
+        padding: 12px;
+    }
+    
+    .notification-title {
+        font-size: 13px !important;
+    }
+    
+    .notification-message {
+        font-size: 12px !important;
+    }
+    
+    /* Login page improvements */
+    .login-card {
+        margin: 1rem;
+        padding: 1.5rem !important;
+    }
+    
+    /* Driver portal improvements */
+    .driver-portal .row {
+        margin: 0;
+    }
+    
+    .driver-portal .col-md-3,
+    .driver-portal .col-md-6,
+    .driver-portal .col-lg-4,
+    .driver-portal .col-lg-6,
+    .driver-portal .col-lg-8 {
+        padding: 0.5rem;
+    }
+}
+
+/* Tablet improvements */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .sidebar-container {
+        width: 240px;
+    }
+    
+    .main-content {
+        margin-left: 240px;
+        padding: 1.5rem;
+    }
+    
+    .stats-card {
+        padding: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .table-modern th,
+    .table-modern td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+/* Touch-friendly improvements */
+@media (hover: none) and (pointer: coarse) {
+    /* Increase touch targets */
+    .btn {
+        min-height: 44px;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    .nav-link {
+        padding: 1rem 1.5rem;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .table-modern tbody tr {
+        min-height: 48px;
+    }
+    
+    .form-control,
+    .form-select {
+        min-height: 44px;
+        padding: 0.75rem;
+    }
+    
+    /* Remove hover effects on touch devices */
+    .hover-lift:hover {
+        transform: none;
+        box-shadow: inherit;
+    }
+    
+    .btn-modern:hover {
+        transform: none;
+    }
+    
+    .card:hover {
+        transform: none;
+    }
+}
+
+/* High DPI display improvements */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .stats-icon i {
+        font-size: 2.2rem;
+    }
+    
+    .navbar-brand i {
+        font-size: 1.3rem;
+    }
+    
+    .card {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .notification {
+        background: rgba(33, 37, 41, 0.95) !important;
+        color: #fff;
+        border-left-color: #6c757d;
+    }
+    
+    .notification-title {
+        color: #fff;
+    }
+    
+    .notification-message {
+        color: #adb5bd;
+    }
+    
+    .notification-time {
+        color: #6c757d;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .hover-lift,
+    .btn-modern,
+    .card,
+    .notification {
+        transition: none !important;
+        animation: none !important;
+    }
+    
+    .sidebar-container {
+        transition: none !important;
+    }
+}
+
+/* Print styles */
+@media print {
+    .sidebar-container,
+    .navbar,
+    .notification-container,
+    .btn,
+    .modal {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #dee2e6;
+    }
+    
+    .stats-card {
+        border: 1px solid #dee2e6;
+        background: #fff !important;
+    }
+}

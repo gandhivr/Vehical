@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Live Data - Vraj's System</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .card { 
+            background: rgba(255,255,255,0.1); 
+            border-radius: 15px; 
+            padding: 20px; 
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+        .stats { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 20px; 
+            margin: 20px 0;
+        }
+        .stat-card { 
+            background: rgba(255,255,255,0.15); 
+            padding: 20px; 
+            border-radius: 10px; 
+            text-align: center;
+        }
+        .stat-number { 
+            font-size: 2.5em; 
+            font-weight: bold; 
+            margin: 10px 0;
+        }
+        .live-data { 
+            background: rgba(0,255,0,0.1); 
+            border: 2px solid #00ff00; 
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { border-color: #00ff00; }
+            50% { border-color: #00aa00; }
+            100% { border-color: #00ff00; }
+        }
+        .status-safe { color: #00ff00; }
+        .status-warning { color: #ffaa00; }
+        .status-danger { color: #ff0000; }
+        .refresh-btn {
+            background: #00ff00;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍺 Vraj's ESP32 Alcohol Monitor - Live Data</h1>
+        <p>Real-time data from your ESP32 sensor</p>
+        
+        <button class="refresh-btn" onclick="loadData()">🔄 Refresh Data</button>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div>📊 Raw Sensor Value</div>
+                <div class="stat-number" id="rawValue">Loading...</div>
+                <small>Primary Indicator</small>
+            </div>
+            <div class="stat-card">
+                <div>🍺 Alcohol Level</div>
+                <div class="stat-number" id="alcoholLevel">Loading...</div>
+                <small>BAC Percentage</small>
+            </div>
+            <div class="stat-card">
+                <div>👤 Driver Status</div>
+                <div class="stat-number" id="driverStatus">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <div>🚗 Engine Status</div>
+                <div class="stat-number" id="engineStatus">Loading...</div>
+            </div>
+        </div>
+        
+        <div class="card live-data">
+            <h3>📡 Live ESP32 Data Stream</h3>
+            <div id="liveDataLog">
+                <p>Waiting for ESP32 data...</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>📈 Recent Test Results</h3>
+            <div id="recentTests">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        let lastUpdate = 0;
+        let updateCount = 0;
+        
+        async function loadData() {
+            try {
+                updateCount++;
+                console.log(`🔄 Loading data (attempt ${updateCount})...`);
+                
+                // Add cache-busting parameter to prevent browser caching
+                const timestamp = new Date().getTime();
+                
+                // Get latest driver data
+                const driversResponse = await fetch(`/api/drivers?_=${timestamp}`);
+                const drivers = await driversResponse.json();
+                
+                // Get recent tests with cache busting
+                const testsResponse = await fetch(`/api/dashboard/tests/recent?hours=1&_=${timestamp}`);
+                const tests = await testsResponse.json();
+                
+                console.log(`✅ Loaded ${tests.length} tests`);
+                
+                // Find DR001 (your ESP32 driver)
+                const esp32Driver = drivers.find(d => d.driverId === 'DR001');
+                
+                if (esp32Driver) {
+                    const statusElement = document.getElementById('driverStatus');
+                    statusElement.textContent = esp32Driver.status;
+                    statusElement.className = 'stat-number status-' + esp32Driver.status.toLowerCase();
+                }
+                
+                // Show recent tests
+                if (tests.length > 0) {
+                    const latestTest = tests[0];
+                    
+                    // Update all stat cards
+                    const rawValueElement = document.getElementById('rawValue');
+                    const alcoholElement = document.getElementById('alcoholLevel');
+                    const engineElement = document.getElementById('engineStatus');
+                    
+                    if (rawValueElement) {
+                        rawValueElement.textContent = latestTest.rawSensorValue || 'N/A';
+                        // Color code based on raw value
+                        if (latestTest.rawSensorValue >= 1000) {
+                            rawValueElement.style.color = '#ff0000'; // Red
+                        } else if (latestTest.rawSensorValue >= 700) {
+                            rawValueElement.style.color = '#ffaa00'; // Orange
+                        } else {
+                            rawValueElement.style.color = '#00ff00'; // Green
+                        }
+                    }
+                    
+                    if (alcoholElement) {
+                        alcoholElement.textContent = (latestTest.alcoholLevel * 100).toFixed(3) + '%';
+                        // Color code based on alcohol level
+                        if (latestTest.alcoholLevel >= 0.10) {
+                            alcoholElement.style.color = '#ff0000'; // Red
+                        } else if (latestTest.alcoholLevel >= 0.05) {
+                            alcoholElement.style.color = '#ffaa00'; // Orange
+                        } else {
+                            alcoholElement.style.color = '#00ff00'; // Green
+                        }
+                    }
+                    
+                    if (engineElement) {
+                        const engineStatus = latestTest.result === 'FAIL' ? 'LOCKED' : 'UNLOCKED';
+                        engineElement.textContent = engineStatus;
+                        engineElement.className = 'stat-number status-' + (latestTest.result === 'FAIL' ? 'danger' : 'safe');
+                        engineElement.style.color = latestTest.result === 'FAIL' ? '#ff0000' : '#00ff00';
+                    }
+                    
+                    // Update live log
+                    const logDiv = document.getElementById('liveDataLog');
+                    const timestamp = new Date(latestTest.timestamp).toLocaleTimeString();
+                    const raw = latestTest.rawSensorValue || 0;
+                    const alcohol = (latestTest.alcoholLevel * 100).toFixed(3);
+                    
+                    let statusText = '';
+                    if (raw >= 1000) statusText = '🚨 ALCOHOL DETECTED';
+                    else if (raw >= 700) statusText = '⚠️ WARNING LEVEL';
+                    else if (raw <= 500) statusText = '🌬️ FRESH AIR';
+                    else statusText = '✅ SAFE LEVEL';
+                    
+                    logDiv.innerHTML = `
+                        <p><strong>Latest Reading (${timestamp}):</strong></p>
+                        <p>📊 Raw Value: ${raw}</p>
+                        <p>🍺 Alcohol: ${alcohol}% BAC</p>
+                        <p>🎯 Status: ${statusText}</p>
+                        <p>✅ Result: ${latestTest.result}</p>
+                        <p>🚗 Engine: ${latestTest.result === 'FAIL' ? '🔒 LOCKED' : '🔓 UNLOCKED'}</p>
+                        <p style="font-size:0.9em; opacity:0.7;">Update #${updateCount} at ${new Date().toLocaleTimeString()}</p>
+                        <hr style="border-color: rgba(255,255,255,0.3);">
+                        <p><strong>📏 Thresholds:</strong></p>
+                        <p>🌬️ Fresh Air: Raw ≤ 500 (BAC < 0.05%)</p>
+                        <p>✅ Safe: Raw 501-699 (BAC 0.05-0.07%)</p>
+                        <p>⚠️ Warning: Raw 700-999 (BAC 0.07-0.10%)</p>
+                        <p>🚨 Alcohol: Raw ≥ 1000 (BAC ≥ 0.10%)</p>
+                    `;
+                }
+                
+                // Show recent tests table
+                let testsHTML = '<table style="width:100%; color:white;"><tr><th>Time</th><th>Raw</th><th>Alcohol</th><th>Result</th><th>Engine</th></tr>';
+                tests.slice(0, 10).forEach(test => {
+                    const time = new Date(test.timestamp).toLocaleTimeString();
+                    const alcohol = (test.alcoholLevel * 100).toFixed(3) + '%';
+                    const raw = test.rawSensorValue || 'N/A';
+                    const resultColor = test.result === 'FAIL' ? '#ff0000' : '#00ff00';
+                    testsHTML += `<tr>
+                        <td>${time}</td>
+                        <td>${raw}</td>
+                        <td>${alcohol}</td>
+                        <td style="color:${resultColor}">${test.result}</td>
+                        <td>${test.result === 'FAIL' ? '🔒 LOCKED' : '🔓 UNLOCKED'}</td>
+                    </tr>`;
+                });
+                testsHTML += '</table>';
+                document.getElementById('recentTests').innerHTML = testsHTML;
+                
+                lastUpdate = Date.now();
+                console.log(`✅ Data loaded successfully at ${new Date().toLocaleTimeString()}`);
+                
+            } catch (error) {
+                console.error('❌ Error loading data:', error);
+                document.getElementById('liveDataLog').innerHTML = '<p style="color:#ff0000">Error loading data: ' + error.message + '</p>';
+            }
+        }
+        
+        // Load data immediately
+        loadData();
+        
+        // Auto-refresh every 3 seconds
+        setInterval(() => {
+            console.log('⏰ Auto-refresh triggered');
+            loadData();
+        }, 3000);
+        
+        // Update time display
+        setInterval(() => {
+            const timeSinceUpdate = Math.floor((Date.now() - lastUpdate) / 1000);
+            document.title = `ESP32 Live (${timeSinceUpdate}s ago)`;
+        }, 1000);
+        
+        // Log to console when page is visible/hidden
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('⏸️ Page hidden - updates continue in background');
+            } else {
+                console.log('▶️ Page visible - forcing immediate update');
+                loadData();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Portal - Transportation Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/modern-transport.css" rel="stylesheet">
+</head>
+<body>
+    <div class="hero-background"></div>
+    
+    <nav class="navbar-modern">
+        <div class="container-fluid">
+            <a class="navbar-brand-modern" href="#">
+                <div class="brand-icon">
+                    <i class="fas fa-user-hard-hat"></i>
+                </div>
+                <div>
+                    <div>Driver Portal</div>
+                    <small style="font-size: 0.8rem; opacity: 0.8;">Professional Driver Dashboard</small>
+                </div>
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="me-3" id="currentTime" style="font-size: 0.9rem; opacity: 0.8;"></span>
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <span id="driverName">John Smith</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-history me-2"></i>Trip History</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="driverLogoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid" style="padding: 2rem;">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-modern">
+                    <div class="card-body-modern">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div class="driver-avatar mb-3">
+                                    <i class="fas fa-user-circle" style="font-size: 4rem; color: var(--primary-orange);"></i>
+                                </div>
+                                <h4 id="driverNameDisplay">John Smith</h4>
+                                <p class="text-muted mb-0">Driver ID: DR001</p>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="row">
+                                    <div class="col-md-3 text-center">
+                                        <div class="status-indicator mb-2">
+                                            <i class="fas fa-shield-alt fa-2x text-success"></i>
+                                        </div>
+                                        <h6>Status</h6>
+                                        <span class="badge bg-success">ACTIVE</span>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="status-indicator mb-2">
+                                            <i class="fas fa-truck fa-2x text-primary"></i>
+                                        </div>
+                                        <h6>Vehicle</h6>
+                                        <span class="badge bg-primary">TRK-001</span>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="status-indicator mb-2">
+                                            <i class="fas fa-route fa-2x text-info"></i>
+                                        </div>
+                                        <h6>Current Route</h6>
+                                        <span class="badge bg-info">Route A-12</span>
+                                    </div>
+                                    <div class="col-md-3 text-center">
+                                        <div class="status-indicator mb-2">
+                                            <i class="fas fa-clock fa-2x text-warning"></i>
+                                        </div>
+                                        <h6>Shift Time</h6>
+                                        <span class="badge bg-warning">6h 30m</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card-modern text-center h-100">
+                    <div class="card-body-modern">
+                        <i class="fas fa-play-circle fa-3x text-success mb-3"></i>
+                        <h6>Start Trip</h6>
+                        <button class="btn-modern btn-primary-modern w-100" id="startTripBtn">
+                            <i class="fas fa-play me-2"></i>Begin Journey
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card-modern text-center h-100">
+                    <div class="card-body-modern">
+                        <i class="fas fa-flask fa-3x text-warning mb-3"></i>
+                        <h6>Alcohol Test</h6>
+                        <button class="btn-modern btn-outline-modern w-100" id="alcoholTestBtn">
+                            <i class="fas fa-vial me-2"></i>Take Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card-modern text-center h-100">
+                    <div class="card-body-modern">
+                        <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                        <h6>Emergency</h6>
+                        <button class="btn-modern btn-outline-modern w-100" id="emergencyBtn" style="border-color: var(--danger-red); color: var(--danger-red);">
+                            <i class="fas fa-phone me-2"></i>Report Issue
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card-modern text-center h-100">
+                    <div class="card-body-modern">
+                        <i class="fas fa-location-arrow fa-3x text-info mb-3"></i>
+                        <h6>Live Tracking</h6>
+                        <a href="driver-live-tracking.html" class="btn-modern btn-outline-modern w-100">
+                            <i class="fas fa-broadcast-tower me-2"></i>Share Location
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card-modern text-center h-100">
+                    <div class="card-body-modern">
+                        <i class="fas fa-map-marked-alt fa-3x text-primary mb-3"></i>
+                        <h6>Navigation</h6>
+                        <a href="driver-navigation.html" class="btn-modern btn-primary-modern w-100">
+                            <i class="fas fa-directions me-2"></i>Get Directions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5 class="mb-0">
+                            <i class="fas fa-route me-2"></i>
+                            Current Trip Details
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="trip-info mb-3">
+                                    <h6><i class="fas fa-map-marker-alt text-success me-2"></i>Origin</h6>
+                                    <p class="mb-0">Warehouse District, 123 Industrial Ave</p>
+                                </div>
+                                <div class="trip-info mb-3">
+                                    <h6><i class="fas fa-flag-checkered text-danger me-2"></i>Destination</h6>
+                                    <p class="mb-0">Downtown Distribution Center, 456 Main St</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="trip-info mb-3">
+                                    <h6><i class="fas fa-clock text-primary me-2"></i>Estimated Time</h6>
+                                    <p class="mb-0">2 hours 15 minutes</p>
+                                </div>
+                                <div class="trip-info mb-3">
+                                    <h6><i class="fas fa-road text-info me-2"></i>Distance</h6>
+                                    <p class="mb-0">87.5 miles</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress mt-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 35%"></div>
+                        </div>
+                        <small class="text-muted">Trip Progress: 35% Complete</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h6 class="mb-0">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Vehicle Status
+                        </h6>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="vehicle-status">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Fuel Level</span>
+                                <span class="text-success">85%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div class="progress-bar bg-success" style="width: 85%"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Engine Health</span>
+                                <span class="text-success">Good</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div class="progress-bar bg-success" style="width: 92%"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Tire Pressure</span>
+                                <span class="text-warning">Check</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div class="progress-bar bg-warning" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h6 class="mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            Recent Activity
+                        </h6>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="activity-timeline">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h6 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Performance Metrics
+                        </h6>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="performance-metrics">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/modern-driver-portal.js"></script>
+    
+    <style>
+        .h-100 { height: 100% !important; }
+        .w-100 { width: 100% !important; }
+        .mb-0 { margin-bottom: 0 !important; }
+        .mb-1 { margin-bottom: 0.25rem !important; }
+        .mb-2 { margin-bottom: 0.5rem !important; }
+        .mb-3 { margin-bottom: 1rem !important; }
+        .mb-4 { margin-bottom: 1.5rem !important; }
+        .me-2 { margin-right: 0.5rem !important; }
+        .me-3 { margin-right: 1rem !important; }
+        .text-center { text-align: center !important; }
+        .text-muted { color: #6c757d !important; }
+        .text-success { color: #27AE60 !important; }
+        .text-primary { color: #FF6B35 !important; }
+        .text-info { color: #17a2b8 !important; }
+        .text-warning { color: #F39C12 !important; }
+        .text-danger { color: #E74C3C !important; }
+        .d-flex { display: flex !important; }
+        .align-items-center { align-items: center !important; }
+        .justify-content-between { justify-content: space-between !important; }
+        
+        .progress {
+            height: 0.5rem;
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+        
+        .bg-success { background-color: #27AE60 !important; }
+        .bg-primary { background-color: #FF6B35 !important; }
+        .bg-info { background-color: #17a2b8 !important; }
+        .bg-warning { background-color: #F39C12 !important; }
+        .bg-danger { background-color: #E74C3C !important; }
+        
+        .badge {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 0.375rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+    </style>
+</body>
+</html>

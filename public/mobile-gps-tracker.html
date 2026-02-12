@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📍 GPS Tracker - Driver App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+        
+        .btn-start {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-start:hover {
+            background: #218838;
+        }
+        
+        .btn-stop {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            background: #c82333;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .map-preview {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            margin: 15px 0;
+        }
+        
+        .log {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📍 GPS Live Tracker</h1>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">Driver Location Tracking</p>
+            
+            <div id="status" class="status inactive">
+                ⭕ Tracking Inactive
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Driver ID:</span>
+                <span class="info-value" id="driverId">DR001</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Latitude:</span>
+                <span class="info-value" id="latitude">--</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Longitude:</span>
+                <span class="info-value" id="longitude">--</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Accuracy:</span>
+                <span class="info-value" id="accuracy">--</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Speed:</span>
+                <span class="info-value" id="speed">--</span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">Updates Sent:</span>
+                <span class="info-value" id="updateCount">0</span>
+            </div>
+            
+            <div class="map-preview" id="mapPreview">
+                📍 Map will appear here
+            </div>
+            
+            <button class="btn btn-start" id="startBtn" onclick="startTracking()">
+                🚀 Start GPS Tracking
+            </button>
+            
+            <button class="btn btn-stop" id="stopBtn" onclick="stopTracking()" style="display: none;">
+                🛑 Stop Tracking
+            </button>
+        </div>
+        
+        <div class="card">
+            <h3 style="margin-bottom: 15px;">📋 Activity Log</h3>
+            <div class="log" id="log">
+                <div class="log-entry">Waiting to start tracking...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let watchId = null;
+        let updateInterval = null;
+        let updateCount = 0;
+        let currentPosition = null;
+        const driverId = 'DR001'; // This would come from login
+        
+        function addLog(message) {
+            const log = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.insertBefore(entry, log.firstChild);
+            
+            // Keep only last 20 entries
+            while (log.children.length > 20) {
+                log.removeChild(log.lastChild);
+            }
+        }
+        
+        function updateUI(position) {
+            document.getElementById('latitude').textContent = position.coords.latitude.toFixed(6);
+            document.getElementById('longitude').textContent = position.coords.longitude.toFixed(6);
+            document.getElementById('accuracy').textContent = position.coords.accuracy.toFixed(0) + ' m';
+            document.getElementById('speed').textContent = position.coords.speed ? 
+                (position.coords.speed * 3.6).toFixed(1) + ' km/h' : '0 km/h';
+            
+            // Update map preview with Google Maps link
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            document.getElementById('mapPreview').innerHTML = `
+                <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" 
+                   style="text-decoration: none; color: #667eea; font-weight: bold;">
+                    📍 View on Google Maps
+                </a>
+            `;
+        }
+        
+        async function sendLocationToServer(position) {
+            try {
+                const data = {
+                    driverId: driverId,
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                    speed: position.coords.speed || 0,
+                    heading: position.coords.heading || 0,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const response = await fetch('/api/gps/update-location', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    updateCount++;
+                    document.getElementById('updateCount').textContent = updateCount;
+                    addLog(`✅ Location sent to server (#${updateCount})`);
+                } else {
+                    addLog(`❌ Failed to send location (${response.status})`);
+                }
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function startTracking() {
+            if (!navigator.geolocation) {
+                alert('GPS not supported on this device!');
+                return;
+            }
+            
+            addLog('🚀 Starting GPS tracking...');
+            
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0
+            };
+            
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    currentPosition = position;
+                    updateUI(position);
+                    
+                    if (!updateInterval) {
+                        addLog('✅ GPS signal acquired!');
+                        // Send location every 5 seconds
+                        updateInterval = setInterval(() => {
+                            if (currentPosition) {
+                                sendLocationToServer(currentPosition);
+                            }
+                        }, 5000);
+                        
+                        // Send first update immediately
+                        sendLocationToServer(position);
+                    }
+                },
+                (error) => {
+                    addLog(`❌ GPS Error: ${error.message}`);
+                },
+                options
+            );
+            
+            // Update UI
+            document.getElementById('status').className = 'status active pulse';
+            document.getElementById('status').textContent = '🟢 Tracking Active';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'block';
+        }
+        
+        function stopTracking() {
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+            
+            addLog('🛑 Tracking stopped');
+            
+            // Update UI
+            document.getElementById('status').className = 'status inactive';
+            document.getElementById('status').textContent = '⭕ Tracking Inactive';
+            document.getElementById('startBtn').style.display = 'block';
+            document.getElementById('stopBtn').style.display = 'none';
+        }
+        
+        // Auto-start if coming from driver portal
+        window.addEventListener('load', () => {
+            addLog('📱 GPS Tracker loaded');
+            addLog('ℹ️ Click "Start GPS Tracking" to begin');
+        });
+    </script>
+</body>
+</html>

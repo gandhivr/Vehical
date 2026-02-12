@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting...</title>
+    <script>
+        // Immediate redirect to modern dashboard
+        window.location.replace('/modern-dashboard.html');
+    </script>
+</head>
+<body>
+    <p>Redirecting to modern interface...</p>
+</body>
+</html>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light d-lg-none me-3" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-car-side me-2"></i>
+                IoT Driver Management System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" id="currentTime"></span>
+                <button class="btn btn-outline-light btn-sm btn-modern" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Layout Container -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar-container" id="sidebar">
+            <nav class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active hover-lift" href="#" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('drivers')">
+                            <i class="fas fa-users"></i>
+                            <span>Drivers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('vehicles')">
+                            <i class="fas fa-car"></i>
+                            <span>Vehicles</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('alerts')">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Alerts</span>
+                            <span class="badge bg-danger ms-2" id="alertCount">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('analytics')">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('monitoring')">
+                            <i class="fas fa-satellite-dish"></i>
+                            <span>Live Monitoring</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('geofencing')">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Geofencing</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('maintenance')">
+                            <i class="fas fa-tools"></i>
+                            <span>Maintenance</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('reports')">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="#" onclick="showSection('settings')">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-tachometer-alt me-3"></i>
+                        Real-Time Dashboard
+                    </h1>
+                    <p class="section-subtitle">Monitor your fleet in real-time with advanced IoT analytics</p>
+                    <button type="button" class="btn btn-primary-modern btn-modern mt-3" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt me-2"></i> Refresh Data
+                    </button>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-5">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card stats-card-primary hover-lift">
+                            <div class="stats-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stats-number" id="activeDriversCount">0</div>
+                            <div class="stats-label">Active Drivers</div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card stats-card-success hover-lift">
+                            <div class="stats-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="stats-number" id="availableVehiclesCount">0</div>
+                            <div class="stats-label">Available Vehicles</div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card stats-card-info hover-lift">
+                            <div class="stats-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="stats-number" id="todayTestsCount">0</div>
+                            <div class="stats-label">Today's Tests</div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card stats-card-warning hover-lift">
+                            <div class="stats-icon">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="stats-number" id="successRate">100%</div>
+                            <div class="stats-label">Success Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Driver Status -->
+                <div class="row mb-5">
+                    <div class="col-lg-8">
+                        <div class="card hover-lift">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0 gradient-text">
+                                    <i class="fas fa-broadcast-tower me-2"></i>
+                                    Real-time Driver Status
+                                </h6>
+                                <div class="pulse-realtime" style="width: 12px; height: 12px; background: #11998e; border-radius: 50%;"></div>
+                            </div>
+                            <div class="card-body">
+                                <div id="driversTable">
+                                    <div class="loading-overlay">
+                                        <div class="loading-spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card hover-lift">
+                            <div class="card-header">
+                                <h6 class="m-0 gradient-text">
+                                    <i class="fas fa-bell me-2"></i>
+                                    Recent Alerts
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentAlerts">
+                                    <div class="loading-overlay">
+                                        <div class="loading-spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row mb-5">
+                    <div class="col-lg-6">
+                        <div class="card hover-lift">
+                            <div class="card-header">
+                                <h6 class="m-0 gradient-text">
+                                    <i class="fas fa-wine-bottle me-2"></i>
+                                    Alcohol Levels (Last 24h)
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="alcoholChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card hover-lift">
+                            <div class="card-header">
+                                <h6 class="m-0 gradient-text">
+                                    <i class="fas fa-heartbeat me-2"></i>
+                                    Heart Rate Monitoring
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="heartRateChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drivers Section -->
+            <div id="drivers-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-users me-3"></i>
+                        Drivers Management
+                    </h1>
+                    <p class="section-subtitle">Manage your driver fleet with comprehensive monitoring and control</p>
+                </div>
+                <div id="driversContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicles Section -->
+            <div id="vehicles-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-car me-3"></i>
+                        Vehicles Management
+                    </h1>
+                    <p class="section-subtitle">Monitor and control your vehicle fleet with IoT sensor integration</p>
+                </div>
+                <div id="vehiclesContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div id="alerts-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-exclamation-triangle me-3"></i>
+                        Alerts & Notifications
+                    </h1>
+                    <p class="section-subtitle">Stay informed with real-time alerts and system notifications</p>
+                </div>
+                <div id="alertsContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-chart-bar me-3"></i>
+                        Analytics & Reports
+                    </h1>
+                    <p class="section-subtitle">Advanced analytics and performance insights for data-driven decisions</p>
+                </div>
+                <div id="analyticsContent">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-brain me-2"></i>
+                                        Python-Powered Analytics
+                                    </h5>
+                                    <button class="btn btn-primary" onclick="runPythonAnalytics()">
+                                        <i class="fas fa-play me-2"></i>
+                                        Run Analysis
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div id="python-analytics-results">
+                                        <div class="text-center text-muted">
+                                            <i class="fas fa-chart-line fa-3x mb-3"></i>
+                                            <p>Click "Run Analysis" to generate Python-powered insights</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-wine-bottle me-2"></i>
+                                        Alcohol Level Analysis
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="testAlcoholAnalysis()">
+                                        Test Alcohol Analysis
+                                    </button>
+                                    <div id="alcohol-test-results" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-tachometer-alt me-2"></i>
+                                        Driver Behavior Analysis
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="testBehaviorAnalysis()">
+                                        Test Behavior Analysis
+                                    </button>
+                                    <div id="behavior-test-results" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Monitoring Section -->
+            <div id="monitoring-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-satellite-dish me-3"></i>
+                        Live Monitoring
+                    </h1>
+                    <p class="section-subtitle">Real-time vehicle tracking and driver monitoring with IoT sensors</p>
+                </div>
+                <div id="monitoringContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geofencing Section -->
+            <div id="geofencing-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-map-marked-alt me-3"></i>
+                        Geofencing & Routes
+                    </h1>
+                    <p class="section-subtitle">Manage geofences, routes, and location-based alerts</p>
+                </div>
+                <div id="geofencingContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Maintenance Section -->
+            <div id="maintenance-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-tools me-3"></i>
+                        Maintenance & Service
+                    </h1>
+                    <p class="section-subtitle">Vehicle maintenance schedules, service records, and predictive maintenance</p>
+                </div>
+                <div id="maintenanceContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-file-alt me-3"></i>
+                        Reports & Export
+                    </h1>
+                    <p class="section-subtitle">Generate comprehensive reports and export data for compliance</p>
+                </div>
+                <div id="reportsContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <i class="fas fa-cog me-3"></i>
+                        System Settings
+                    </h1>
+                    <p class="section-subtitle">Configure system parameters, thresholds, and user preferences</p>
+                </div>
+                <div id="settingsContent">
+                    <div class="loading-overlay">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div class="modal fade" id="addDriverModal" tabindex="-1" aria-labelledby="addDriverModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addDriverModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>Add New Driver
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addDriverForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driverId" class="form-label">Driver ID</label>
+                                <input type="text" class="form-control" id="driverId" name="driverId" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driverName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="driverName" name="name" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driverEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="driverEmail" name="email" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driverPhone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="driverPhone" name="phone" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="licenseNumber" class="form-label">License Number</label>
+                                <input type="text" class="form-control" id="licenseNumber" name="licenseNumber" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driverStatus" class="form-label">Status</label>
+                                <select class="form-select" id="driverStatus" name="status">
+                                    <option value="SAFE">Safe</option>
+                                    <option value="WARNING">Warning</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-modern" onclick="submitAddDriver()">
+                        <i class="fas fa-save me-2"></i>Add Driver
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Geofence Modal -->
+    <div class="modal fade" id="addGeofenceModal" tabindex="-1" aria-labelledby="addGeofenceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addGeofenceModalLabel">
+                        <i class="fas fa-map-marked-alt me-2"></i>Add New Geofence
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addGeofenceForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceName" class="form-label">Geofence Name</label>
+                                <input type="text" class="form-control" id="geofenceName" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceType" class="form-label">Type</label>
+                                <select class="form-select" id="geofenceType" name="type" required>
+                                    <option value="">Select type...</option>
+                                    <option value="Restricted">Restricted Zone</option>
+                                    <option value="Allowed">Allowed Zone</option>
+                                    <option value="Warning">Warning Zone</option>
+                                    <option value="Safe">Safe Zone</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceLatitude" class="form-label">Center Latitude</label>
+                                <input type="number" class="form-control" id="geofenceLatitude" name="latitude" 
+                                       step="0.000001" required placeholder="e.g., 40.7128">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceLongitude" class="form-label">Center Longitude</label>
+                                <input type="number" class="form-control" id="geofenceLongitude" name="longitude" 
+                                       step="0.000001" required placeholder="e.g., -74.0060">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceRadius" class="form-label">Radius (meters)</label>
+                                <input type="number" class="form-control" id="geofenceRadius" name="radius" 
+                                       min="10" max="50000" required placeholder="e.g., 1000">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="geofenceStatus" class="form-label">Status</label>
+                                <select class="form-select" id="geofenceStatus" name="status">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="geofenceDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="geofenceDescription" name="description" 
+                                      rows="3" placeholder="Optional description of the geofence area"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="geofenceNotifications" name="notifications" checked>
+                                <label class="form-check-label" for="geofenceNotifications">
+                                    Enable notifications for this geofence
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-modern" onclick="submitAddGeofence()">
+                        <i class="fas fa-save me-2"></i>Add Geofence
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        // Check admin authentication
+        const authToken = localStorage.getItem('authToken');
+        const userRole = localStorage.getItem('userRole');
+        
+        if (!authToken || userRole !== 'admin') {
+            alert('Access denied. Admin login required.');
+            window.location.href = '/admin-login.html';
+        }
+    </script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/enhanced-analytics.js"></script>
+    <script src="js/notification-system.js"></script>
+    <script src="js/system-monitor.js"></script>
+    <script src="js/python-analytics.js"></script>
+    
+    <!-- Python Analytics Functions -->
+    <script>
+        // Python Analytics Functions for Main Dashboard
+        async function runPythonAnalytics() {
+            const resultsDiv = document.getElementById('python-analytics-results');
+            if (!resultsDiv) {
+                alert('Python analytics results container not found');
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"></div><p class="mt-2">Running Python analytics...</p></div>';
+            
+            try {
+                const response = await fetch('/api/python-analytics/dashboard-analytics');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayPythonAnalytics(result.data);
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">Failed to run analytics: ' + (result.error || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">Error: ' + error.message + '</div>';
+            }
+        }
+
+        function displayPythonAnalytics(data) {
+            const resultsDiv = document.getElementById('python-analytics-results');
+            
+            let html = '<div class="row">';
+            
+            // Alcohol Analysis Results
+            if (data.alcohol) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-wine-bottle me-2"></i>Alcohol Analysis</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">Average Level</small>
+                                        <div class="h5">${data.alcohol.average?.toFixed(3) || 'N/A'}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Risk Level</small>
+                                        <div class="h5">
+                                            <span class="badge bg-${data.alcohol.risk_assessment === 'LOW' ? 'success' : data.alcohol.risk_assessment === 'MEDIUM' ? 'warning' : 'danger'}">
+                                                ${data.alcohol.risk_assessment || 'N/A'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <small class="text-muted">Max Level</small>
+                                        <div>${data.alcohol.max?.toFixed(3) || 'N/A'}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Above Limit</small>
+                                        <div>${data.alcohol.above_limit_percentage?.toFixed(1) || 0}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Behavior Analysis Results
+            if (data.behavior) {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Behavior Analysis</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">Avg Speed</small>
+                                        <div class="h5">${data.behavior.speed_analysis?.average?.toFixed(1) || 'N/A'} km/h</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Speeding Events</small>
+                                        <div class="h5">${data.behavior.speed_analysis?.over_speed_limit || 0}</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <small class="text-muted">Harsh Acceleration</small>
+                                        <div>${data.behavior.acceleration_analysis?.harsh_acceleration || 0}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Harsh Braking</small>
+                                        <div>${data.behavior.acceleration_analysis?.harsh_braking || 0}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            
+            // Add recommendations
+            if (data.behavior?.recommendations) {
+                html += `
+                    <div class="card border-warning mt-3">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>AI Recommendations</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                ${data.behavior.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        async function testAlcoholAnalysis() {
+            const resultsDiv = document.getElementById('alcohol-test-results');
+            if (!resultsDiv) {
+                alert('Alcohol test results container not found');
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Testing...';
+            
+            try {
+                const response = await fetch('/api/python-analytics/analyze-alcohol', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultsDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Test Passed!</strong><br>
+                            Analyzed ${result.recordsAnalyzed} records<br>
+                            Risk: <span class="badge bg-${result.data.risk_assessment === 'LOW' ? 'success' : 'warning'}">${result.data.risk_assessment}</span>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Test Failed: ' + (result.error || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + error.message + '</div>';
+            }
+        }
+
+        async function testBehaviorAnalysis() {
+            const resultsDiv = document.getElementById('behavior-test-results');
+            if (!resultsDiv) {
+                alert('Behavior test results container not found');
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Testing...';
+            
+            try {
+                const response = await fetch('/api/python-analytics/analyze-behavior', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultsDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Test Passed!</strong><br>
+                            Analyzed ${result.recordsAnalyzed} records<br>
+                            Speeding events: ${result.data.speed_analysis?.over_speed_limit || 0}
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Test Failed: ' + (result.error || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="alert alert-danger">❌ Error: ' + error.message + '</div>';
+            }
+        }
+        
+        // Test if functions are loaded
+        console.log('Python Analytics functions loaded successfully!');
+    </script>
+    <link href="css/mobile-enhancements.css" rel="stylesheet">
+</body>
+</html>

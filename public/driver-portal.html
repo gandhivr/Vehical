@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Portal - IoT Driver Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/dashboard.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-user-circle me-2"></i>
+                Driver Portal
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" id="driverName">Loading...</span>
+                <span class="navbar-text me-3" id="currentTime"></span>
+                <button class="btn btn-outline-light btn-sm btn-modern" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Driver Status Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card hover-lift">
+                    <div class="card-header">
+                        <h4 class="gradient-text mb-0">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            My Status Dashboard
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stats-card stats-card-primary">
+                                    <div class="stats-icon">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div class="stats-number" id="driverStatus">LOADING</div>
+                                    <div class="stats-label">Current Status</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card stats-card-info">
+                                    <div class="stats-icon">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <div class="stats-number" id="assignedVehicle">N/A</div>
+                                    <div class="stats-label">Assigned Vehicle</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card stats-card-success">
+                                    <div class="stats-icon">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                    <div class="stats-number" id="totalTests">0</div>
+                                    <div class="stats-label">Total Tests</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card stats-card-warning">
+                                    <div class="stats-icon">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="stats-number" id="drunkAttempts">0</div>
+                                    <div class="stats-label">Violations</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tests and Vehicle Info -->
+        <div class="row">
+            <!-- Recent Alcohol Tests -->
+            <div class="col-lg-8 mb-4">
+                <div class="card hover-lift">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="gradient-text mb-0">
+                            <i class="fas fa-flask me-2"></i>
+                            My Recent Tests
+                        </h5>
+                        <button class="btn btn-primary-modern btn-sm" onclick="refreshTests()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="testsContainer">
+                            <div class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                <p class="mt-2 text-muted">Loading test history...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Information -->
+            <div class="col-lg-4 mb-4">
+                <div class="card hover-lift">
+                    <div class="card-header">
+                        <h5 class="gradient-text mb-0">
+                            <i class="fas fa-car me-2"></i>
+                            My Vehicle
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="vehicleInfo">
+                            <div class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                <p class="mt-2 text-muted">Loading vehicle info...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts and Profile -->
+        <div class="row">
+            <!-- My Alerts -->
+            <div class="col-lg-6 mb-4">
+                <div class="card hover-lift">
+                    <div class="card-header">
+                        <h5 class="gradient-text mb-0">
+                            <i class="fas fa-bell me-2"></i>
+                            My Alerts
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertsContainer">
+                            <div class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                <p class="mt-2 text-muted">Loading alerts...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Information -->
+            <div class="col-lg-6 mb-4">
+                <div class="card hover-lift">
+                    <div class="card-header">
+                        <h5 class="gradient-text mb-0">
+                            <i class="fas fa-user me-2"></i>
+                            My Profile
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="profileInfo">
+                            <div class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                                <p class="mt-2 text-muted">Loading profile...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        // Check faculty authentication
+        const authToken = localStorage.getItem('authToken');
+        const userRole = localStorage.getItem('userRole');
+        
+        if (!authToken || userRole !== 'faculty') {
+            alert('Access denied. Faculty login required.');
+            window.location.href = '/faculty-login.html';
+        }
+    </script>
+    <script src="js/driver-portal.js"></script>
+    <script src="js/notification-system.js"></script>
+    <script src="js/system-monitor.js"></script>
+    <link href="css/mobile-enhancements.css" rel="stylesheet">
+</body>
+</html>

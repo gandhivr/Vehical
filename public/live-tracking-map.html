@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Tracking - Transportation Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="css/modern-transport.css" rel="stylesheet">
+    <style>
+        #map {
+            height: calc(100vh - 80px);
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .vehicle-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .vehicle-card.loading {
+            border-left-color: #ffc107;
+        }
+        
+        .vehicle-card.parked {
+            border-left-color: #6c757d;
+        }
+        
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .vehicle-id {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .vehicle-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-parked {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .vehicle-info {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .route-progress {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .sidebar-tracking {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 350px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .map-container {
+            position: relative;
+            padding: 20px;
+            padding-right: 390px;
+        }
+        
+        .success-banner {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @media (max-width: 1200px) {
+            .sidebar-tracking {
+                position: relative;
+                right: auto;
+                top: auto;
+                width: 100%;
+                margin-top: 20px;
+            }
+            
+            .map-container {
+                padding-right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar-modern">
+        <div class="container-fluid">
+            <a class="navbar-brand-modern" href="modern-dashboard.html">
+                <div class="brand-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <div>
+                    <div>Transportation Hub</div>
+                    <small style="font-size: 0.8rem; opacity: 0.8;">Driver Management System</small>
+                </div>
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="me-3" id="currentTime" style="font-size: 0.9rem; opacity: 0.8;"></span>
+                <button class="btn btn-outline-light" onclick="window.location.href='modern-dashboard.html'">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="map-container">
+        <div class="success-banner">
+            <i class="fas fa-check-circle" style="font-size: 24px;"></i>
+            <div>
+                <strong>Interactive map loaded successfully!</strong>
+                <div style="font-size: 13px; margin-top: 5px;">Real-time GPS tracking active</div>
+            </div>
+        </div>
+        
+        <div id="map"></div>
+        
+        <div class="sidebar-tracking">
+            <div id="vehicleList">
+                <!-- Vehicle cards will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        // Initialize map centered on a default location
+        const map = L.map('map').setView([23.0225, 72.5714], 13); // Ahmedabad, India
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Store vehicle markers
+        const vehicleMarkers = {};
+        const vehicleData = {};
+        
+        // Custom vehicle icon
+        const vehicleIcon = L.divIcon({
+            className: 'custom-vehicle-marker',
+            html: '<div style="background: #667eea; color: white; padding: 8px 12px; border-radius: 20px; font-weight: bold; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"><i class="fas fa-truck"></i></div>',
+            iconSize: [60, 40],
+            iconAnchor: [30, 20]
+        });
+        
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Load all vehicle locations
+        async function loadVehicleLocations() {
+            try {
+                const response = await fetch('/api/gps/all-locations');
+                const locations = await response.json();
+                
+                console.log('Loaded locations:', locations);
+                
+                if (locations.length === 0) {
+                    // Show sample data if no real data
+                    showSampleData();
+                    return;
+                }
+                
+                locations.forEach(vehicle => {
+                    updateVehicleOnMap(vehicle);
+                });
+                
+                updateVehicleList();
+                
+            } catch (error) {
+                console.error('Error loading locations:', error);
+                showSampleData();
+            }
+        }
+        
+        // Show sample data for demonstration
+        function showSampleData() {
+            const sampleVehicles = [
+                {
+                    driverId: 'DR001',
+                    name: 'John Smith',
+                    latitude: 23.0225,
+                    longitude: 72.5714,
+                    speed: 0,
+                    status: 'LOADING',
+                    location: 'Warehouse District, Ahmedabad'
+                },
+                {
+                    driverId: 'DR002',
+                    name: 'Sarah Johnson',
+                    latitude: 23.0325,
+                    longitude: 72.5814,
+                    speed: 0,
+                    status: 'PARKED',
+                    location: 'Service Center, Ahmedabad'
+                },
+                {
+                    driverId: 'DR003',
+                    name: 'Mike Wilson',
+                    latitude: 23.0125,
+                    longitude: 72.5614,
+                    speed: 45,
+                    status: 'EN_ROUTE',
+                    location: 'Highway 8, Ahmedabad'
+                }
+            ];
+            
+            sampleVehicles.forEach(vehicle => {
+                updateVehicleOnMap(vehicle);
+            });
+            
+            updateVehicleList();
+        }
+        
+        // Update vehicle on map
+        function updateVehicleOnMap(vehicle) {
+            const { driverId, name, latitude, longitude, speed, status } = vehicle;
+            
+            if (!latitude || !longitude) return;
+            
+            // Store vehicle data
+            vehicleData[driverId] = vehicle;
+            
+            // Update or create marker
+            if (vehicleMarkers[driverId]) {
+                vehicleMarkers[driverId].setLatLng([latitude, longitude]);
+            } else {
+                const marker = L.marker([latitude, longitude], { icon: vehicleIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div style="padding: 10px;">
+                            <strong>${driverId}</strong><br>
+                            ${name}<br>
+                            Speed: ${speed || 0} km/h<br>
+                            Status: ${status || 'UNKNOWN'}
+                        </div>
+                    `);
+                
+                vehicleMarkers[driverId] = marker;
+            }
+        }
+        
+        // Update vehicle list sidebar
+        function updateVehicleList() {
+            const listContainer = document.getElementById('vehicleList');
+            listContainer.innerHTML = '';
+            
+            Object.values(vehicleData).forEach(vehicle => {
+                const card = createVehicleCard(vehicle);
+                listContainer.innerHTML += card;
+            });
+        }
+        
+        // Create vehicle card HTML
+        function createVehicleCard(vehicle) {
+            const statusClass = vehicle.status === 'LOADING' ? 'loading' : 
+                               vehicle.status === 'PARKED' ? 'parked' : '';
+            const statusBadge = vehicle.status === 'LOADING' ? 'status-loading' : 
+                               vehicle.status === 'PARKED' ? 'status-parked' : 'status-loading';
+            
+            const progress = vehicle.status === 'LOADING' ? '75%' : 
+                            vehicle.status === 'PARKED' ? 'Complete' : '25%';
+            
+            return `
+                <div class="vehicle-card ${statusClass}">
+                    <div class="vehicle-header">
+                        <div class="vehicle-id">${vehicle.driverId}</div>
+                        <div class="vehicle-status ${statusBadge}">${vehicle.status || 'ACTIVE'}</div>
+                    </div>
+                    <div class="vehicle-info">
+                        <i class="fas fa-user"></i> ${vehicle.name}
+                    </div>
+                    <div class="vehicle-info">
+                        <i class="fas fa-tachometer-alt"></i> ${vehicle.speed || 0} mph
+                    </div>
+                    <div class="vehicle-info">
+                        <i class="fas fa-map-marker-alt"></i> ${vehicle.location || 'Unknown Location'}
+                    </div>
+                    <div class="route-progress">
+                        <i class="fas fa-route"></i> Route Progress: ${progress}
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="focusVehicle('${vehicle.driverId}')">
+                        <i class="fas fa-crosshairs"></i> Locate
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Focus on specific vehicle
+        function focusVehicle(driverId) {
+            const vehicle = vehicleData[driverId];
+            if (vehicle && vehicle.latitude && vehicle.longitude) {
+                map.setView([vehicle.latitude, vehicle.longitude], 15);
+                vehicleMarkers[driverId].openPopup();
+            }
+        }
+        
+        // Socket.IO for real-time updates
+        const socket = io();
+        
+        socket.on('gps-update', (data) => {
+            console.log('Real-time GPS update:', data);
+            updateVehicleOnMap(data);
+            updateVehicleList();
+        });
+        
+        // Initial load
+        loadVehicleLocations();
+        
+        // Refresh every 10 seconds
+        setInterval(loadVehicleLocations, 10000);
+    </script>
+</body>
+</html>
